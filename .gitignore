@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Output
+output/
+
+# Lock file
+package-lock.json
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
