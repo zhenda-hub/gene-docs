@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>色彩诗篇 — 15种配色美学</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --slide-padding: clamp(3rem, 8vw, 7rem);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+    scroll-behavior: smooth;
+    scroll-snap-type: y mandatory;
+}
+
+body {
+    font-family: 'Noto Sans SC', -apple-system, sans-serif;
+    font-weight: 300;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ========== SLIDE BASE ========== */
+.slide {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--slide-padding);
+    position: relative;
+    overflow: hidden;
+    scroll-snap-align: start;
+}
+
+.slide-inner {
+    max-width: 1100px;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+}
+
+/* ========== TYPOGRAPHY ========== */
+.slide-eyebrow {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    opacity: 0.5;
+}
+
+.slide-headline {
+    font-family: 'Playfair Display', 'Noto Serif SC', serif;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin-bottom: 1.5rem;
+}
+
+.slide-subhead {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    font-weight: 300;
+    line-height: 1.8;
+    max-width: 600px;
+    opacity: 0.75;
+    margin-bottom: 3rem;
+}
+
+.slide-meta {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    opacity: 0.35;
+}
+
+/* ========== DECORATIVE ========== */
+.slide-rule {
+    width: 60px;
+    height: 1px;
+    margin-bottom: 2rem;
+    opacity: 0.3;
+}
+
+.slide-dot {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.06;
+    pointer-events: none;
+}
+
+/* ========== FADE IN ========== */
+@keyframes riseIn {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.slide-headline,
+.slide-subhead,
+.slide-rule,
+.slide-eyebrow,
+.slide-meta {
+    animation: riseIn 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+.slide-eyebrow { animation-delay: 0.05s; }
+.slide-rule    { animation-delay: 0.12s; }
+.slide-headline{ animation-delay: 0.18s; }
+.slide-subhead { animation-delay: 0.28s; }
+.slide-meta    { animation-delay: 0.38s; }
+
+/* ========== REDUCED MOTION ========== */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; scroll-snap-type: none; }
+    .slide-headline, .slide-subhead, .slide-rule, .slide-eyebrow, .slide-meta { animation: none; }
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 640px) {
+    .slide { padding: 3rem 1.5rem; }
+    .slide-headline { font-size: 2.2rem; }
+    .slide-subhead { font-size: 1rem; }
+}
+
+/* ======================================================================
+   SLIDE 1 — 墨韵 · INK NOIR
+   ====================================================================== */
+.s1 { background: #0c0c0c; color: #f0ece6; }
+.s1 .slide-rule { background: #c9a96e; }
+.s1 .accent { color: #c9a96e; }
+
+/* ======================================================================
+   SLIDE 2 — 青瓷 · CELADON
+   ====================================================================== */
+.s2 { background: #1a1f1c; color: #e8ede9; }
+.s2 .slide-rule { background: #8bb595; }
+.s2 .accent { color: #8bb595; }
+
+/* ======================================================================
+   SLIDE 3 — 琥珀 · AMBER GLOW
+   ====================================================================== */
+.s3 { background: #1a130a; color: #f5ece0; }
+.s3 .slide-rule { background: #d4a853; }
+.s3 .accent { color: #d4a853; }
+
+/* ======================================================================
+   SLIDE 4 — 紫烟 · MAUVE HAZE
+   ====================================================================== */
+.s4 { background: #1a1620; color: #ece4f0; }
+.s4 .slide-rule { background: #b095c4; }
+.s4 .accent { color: #b095c4; }
+
+/* ======================================================================
+   SLIDE 5 — 霜银 · FROSTED SILVER
+   ====================================================================== */
+.s5 { background: #1a1a1c; color: #e8e8ec; }
+.s5 .slide-rule { background: #a0a4b0; }
+.s5 .accent { color: #a0a4b0; }
+
+/* ======================================================================
+   SLIDE 6 — 绯红 · CRIMSON WINE
+   ====================================================================== */
+.s6 { background: #170c0e; color: #f0e2e4; }
+.s6 .slide-rule { background: #c4717a; }
+.s6 .accent { color: #c4717a; }
+
+/* ======================================================================
+   SLIDE 7 — 松石 · TURQUOISE MIST
+   ====================================================================== */
+.s7 { background: #101d1c; color: #e2efed; }
+.s7 .slide-rule { background: #5eaaa0; }
+.s7 .accent { color: #5eaaa0; }
+
+/* ======================================================================
+   SLIDE 8 — 栗棕 · CHESTNUT WARMTH
+   ====================================================================== */
+.s8 { background: #150f0b; color: #efe7e0; }
+.s8 .slide-rule { background: #b08968; }
+.s8 .accent { color: #b08968; }
+
+/* ======================================================================
+   SLIDE 9 — 湖蓝 · LAKE DEPTHS
+   ====================================================================== */
+.s9 { background: #0e171f; color: #e2ecf5; }
+.s9 .slide-rule { background: #6b9cc8; }
+.s9 .accent { color: #6b9cc8; }
+
+/* ======================================================================
+   SLIDE 10 — 桃雾 · BLUSH CLOUD
+   ====================================================================== */
+.s10 { background: #1a1014; color: #f0e4e8; }
+.s10 .slide-rule { background: #d4909e; }
+.s10 .accent { color: #d4909e; }
+
+/* ======================================================================
+   SLIDE 11 — 石墨 · GRAPHITE SUIT
+   ====================================================================== */
+.s11 { background: #141414; color: #ebebeb; }
+.s11 .slide-rule { background: #888888; }
+.s11 .accent { color: #888888; }
+
+/* ======================================================================
+   SLIDE 12 — 麦浪 · WHEAT FIELD
+   ====================================================================== */
+.s12 { background: #1a1510; color: #f2ece0; }
+.s12 .slide-rule { background: #d4a840; }
+.s12 .accent { color: #d4a840; }
+
+/* ======================================================================
+   SLIDE 13 — 苔绿 · MOSS DEPTH
+   ====================================================================== */
+.s13 { background: #121a12; color: #e8f0e5; }
+.s13 .slide-rule { background: #7a9e6b; }
+.s13 .accent { color: #7a9e6b; }
+
+/* ======================================================================
+   SLIDE 14 — 钴蓝 · COBALT DREAM
+   ====================================================================== */
+.s14 { background: #0e121d; color: #e4e8f5; }
+.s14 .slide-rule { background: #6b7fc4; }
+.s14 .accent { color: #6b7fc4; }
+
+/* ======================================================================
+   SLIDE 15 — 檀木 · SANDALWOOD
+   ====================================================================== */
+.s15 { background: #120d0a; color: #efe5db; }
+.s15 .slide-rule { background: #b8956e; }
+.s15 .accent { color: #b8956e; }
+</style>
+</head>
+<body>
+
+<!-- 1. 墨韵 -->
+<section class="slide s1">
+    <span class="slide-dot" style="width:420px;height:420px;top:-180px;right:-100px;background:#c9a96e;"></span>
+    <span class="slide-dot" style="width:200px;height:200px;bottom:60px;left:-80px;background:#c9a96e;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 01</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">墨<span class="accent">韵</span></h1>
+        <p class="slide-subhead">INK NOIR — 极致的黑与一抹金，如同徽墨在宣纸上化开的瞬间。克制，却蕴含万钧之力。</p>
+        <p class="slide-meta">#0C0C0C / 金赭 #C9A96E</p>
+    </div>
+</section>
+
+<!-- 2. 青瓷 -->
+<section class="slide s2">
+    <span class="slide-dot" style="width:500px;height:500px;bottom:-200px;right:-150px;background:#8bb595;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 02</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">青<span class="accent">瓷</span></h1>
+        <p class="slide-subhead">CELADON — 南宋龙泉窑的温润釉色，在深沉的底色上静静呼吸。如玉，似水。</p>
+        <p class="slide-meta">#1A1F1C / 青灰 #8BB595</p>
+    </div>
+</section>
+
+<!-- 3. 琥珀 -->
+<section class="slide s3">
+    <span class="slide-dot" style="width:350px;height:350px;top:60px;right:80px;background:#d4a853;"></span>
+    <span class="slide-dot" style="width:150px;height:150px;bottom:120px;right:320px;background:#d4a853;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 03</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">琥<span class="accent">珀</span></h1>
+        <p class="slide-subhead">AMBER GLOW — 松脂凝成的时光之泪，温润而深邃。暗色背景上浮动着落日余晖般的暖意。</p>
+        <p class="slide-meta">#1A130A / 琥珀金 #D4A853</p>
+    </div>
+</section>
+
+<!-- 4. 紫烟 -->
+<section class="slide s4">
+    <span class="slide-dot" style="width:450px;height:450px;top:-100px;left:-150px;background:#b095c4;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 04</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">紫<span class="accent">烟</span></h1>
+        <p class="slide-subhead">MAUVE HAZE — 暮色四合时天边最后一缕紫霞，神秘而温柔。如烟似雾，撩人心弦。</p>
+        <p class="slide-meta">#1A1620 / 烟紫 #B095C4</p>
+    </div>
+</section>
+
+<!-- 5. 霜银 -->
+<section class="slide s5">
+    <span class="slide-dot" style="width:300px;height:300px;bottom:-80px;right:100px;background:#a0a4b0;"></span>
+    <span class="slide-dot" style="width:100px;height:100px;top:200px;left:80px;background:#a0a4b0;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 05</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">霜<span class="accent">银</span></h1>
+        <p class="slide-subhead">FROSTED SILVER — 冬日清晨窗棂上的薄霜，冷静、克制、精准。极简主义的诗意表达。</p>
+        <p class="slide-meta">#1A1A1C / 霜色 #A0A4B0</p>
+    </div>
+</section>
+
+<!-- 6. 绯红 -->
+<section class="slide s6">
+    <span class="slide-dot" style="width:400px;height:400px;top:80px;right:-120px;background:#c4717a;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 06</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">绯<span class="accent">红</span></h1>
+        <p class="slide-subhead">CRIMSON WINE — 陈年红酒在杯中旋开的颜色，内敛的热烈。不张扬，却让人无法忽视。</p>
+        <p class="slide-meta">#170C0E / 酒红 #C4717A</p>
+    </div>
+</section>
+
+<!-- 7. 松石 -->
+<section class="slide s7">
+    <span class="slide-dot" style="width:500px;height:500px;bottom:-200px;right:-100px;background:#5eaaa0;"></span>
+    <span class="slide-dot" style="width:180px;height:180px;top:100px;left:-60px;background:#5eaaa0;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 07</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">松<span class="accent">石</span></h1>
+        <p class="slide-subhead">TURQUOISE MIST — 喜马拉雅山麓的绿松石色，清冽而纯净。暗色如深潭，缀以一抹灵动的湖蓝。</p>
+        <p class="slide-meta">#101D1C / 松石绿 #5EAAA0</p>
+    </div>
+</section>
+
+<!-- 8. 栗棕 -->
+<section class="slide s8">
+    <span class="slide-dot" style="width:350px;height:350px;bottom:40px;right:200px;background:#b08968;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 08</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">栗<span class="accent">棕</span></h1>
+        <p class="slide-subhead">CHESTNUT WARMTH — 深秋糖炒栗子的暖香，厚重而亲切。大地色系中最低调却也最温暖的表达。</p>
+        <p class="slide-meta">#150F0B / 栗色 #B08968</p>
+    </div>
+</section>
+
+<!-- 9. 湖蓝 -->
+<section class="slide s9">
+    <span class="slide-dot" style="width:450px;height:450px;top:-160px;left:60px;background:#6b9cc8;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 09</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">湖<span class="accent">蓝</span></h1>
+        <p class="slide-subhead">LAKE DEPTHS — 贝加尔湖深处的幽蓝，沉静而浩瀚。在暗色帷幕下，仿佛能听见湖水的低语。</p>
+        <p class="slide-meta">#0E171F / 湖蓝 #6B9CC8</p>
+    </div>
+</section>
+
+<!-- 10. 桃雾 -->
+<section class="slide s10">
+    <span class="slide-dot" style="width:300px;height:300px;top:80px;right:80px;background:#d4909e;"></span>
+    <span class="slide-dot" style="width:120px;height:120px;bottom:180px;right:350px;background:#d4909e;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 10</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">桃<span class="accent">雾</span></h1>
+        <p class="slide-subhead">BLUSH CLOUD — 三月桃花初绽时的那一抹粉白，柔美而不甜腻。暗底上的温柔一击。</p>
+        <p class="slide-meta">#1A1014 / 桃粉 #D4909E</p>
+    </div>
+</section>
+
+<!-- 11. 石墨 -->
+<section class="slide s11">
+    <span class="slide-dot" style="width:500px;height:500px;bottom:-200px;right:-80px;background:#888888;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 11</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">石<span class="accent">墨</span></h1>
+        <p class="slide-subhead">GRAPHITE SUIT — 一支削好的铅笔、一套剪裁得体的西装。不争不抢，自有风骨。</p>
+        <p class="slide-meta">#141414 / 石墨灰 #888888</p>
+    </div>
+</section>
+
+<!-- 12. 麦浪 -->
+<section class="slide s12">
+    <span class="slide-dot" style="width:400px;height:400px;top:-120px;left:-100px;background:#d4a840;"></span>
+    <span class="slide-dot" style="width:160px;height:160px;bottom:80px;right:120px;background:#d4a840;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 12</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">麦<span class="accent">浪</span></h1>
+        <p class="slide-subhead">WHEAT FIELD — 普罗旺斯盛夏的麦田，在暮色中泛起金色的波浪。丰收的颜色，饱满而明亮。</p>
+        <p class="slide-meta">#1A1510 / 麦金 #D4A840</p>
+    </div>
+</section>
+
+<!-- 13. 苔绿 -->
+<section class="slide s13">
+    <span class="slide-dot" style="width:450px;height:450px;bottom:-180px;right:-100px;background:#7a9e6b;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 13</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">苔<span class="accent">绿</span></h1>
+        <p class="slide-subhead">MOSS DEPTH — 京都苔寺石阶上绵延的青苔，幽静而充满生机。时间沉淀出的绿色。</p>
+        <p class="slide-meta">#121A12 / 苔色 #7A9E6B</p>
+    </div>
+</section>
+
+<!-- 14. 钴蓝 -->
+<section class="slide s14">
+    <span class="slide-dot" style="width:350px;height:350px;top:80px;right:-80px;background:#6b7fc4;"></span>
+    <span class="slide-dot" style="width:200px;height:200px;bottom:60px;left:120px;background:#6b7fc4;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 14</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">钴<span class="accent">蓝</span></h1>
+        <p class="slide-subhead">COBALT DREAM — 克莱因蓝的深沉变奏，从景德镇青花到伊夫·克莱因，蓝色永远是人类最深的迷恋。</p>
+        <p class="slide-meta">#0E121D / 钴蓝 #6B7FC4</p>
+    </div>
+</section>
+
+<!-- 15. 檀木 -->
+<section class="slide s15">
+    <span class="slide-dot" style="width:500px;height:500px;top:-200px;right:-120px;background:#b8956e;"></span>
+    <span class="slide-dot" style="width:140px;height:140px;bottom:160px;left:80px;background:#b8956e;"></span>
+    <div class="slide-inner">
+        <p class="slide-eyebrow accent">COLOR · 15</p>
+        <div class="slide-rule"></div>
+        <h1 class="slide-headline">檀<span class="accent">木</span></h1>
+        <p class="slide-subhead">SANDALWOOD — 一缕檀香袅袅升起，温润的木色承载着岁月的纹理。最质朴，也最隽永。</p>
+        <p class="slide-meta">#120D0A / 檀色 #B8956E</p>
+    </div>
+</section>
+
+<script>
+// 键盘导航
+document.addEventListener('keydown', e => {
+    const slides = document.querySelectorAll('.slide');
+    const h = window.innerHeight;
+    const idx = Math.round(window.scrollY / h);
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowRight') && idx < slides.length - 1) {
+        e.preventDefault();
+        slides[idx + 1].scrollIntoView({ behavior: 'smooth' });
+    } else if ((e.key === 'ArrowUp' || e.key === 'ArrowLeft') && idx > 0) {
+        e.preventDefault();
+        slides[idx - 1].scrollIntoView({ behavior: 'smooth' });
+    }
+});
+</script>
+</body>
+</html>
