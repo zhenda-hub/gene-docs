@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分栏看板 — 24小时时间规划</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e27;
+  --surface: #111640;
+  --surface-hover: #181d50;
+  --text: #e8ece6;
+  --text-dim: rgba(232,236,230,0.55);
+  --text-faint: rgba(232,236,230,0.25);
+  --accent: #7cffcb;
+  --accent-glow: rgba(124,255,203,0.12);
+  --danger: #ff6b6b;
+  --warning: #ffd93d;
+  --radius: 14px;
+  --card-radius: 12px;
+  --border: rgba(255,255,255,0.06);
+  --border-hover: rgba(255,255,255,0.18);
+  --bg-btn: rgba(255,255,255,0.04);
+  --bg-btn-hover: rgba(255,255,255,0.1);
+  --header-bg: rgba(10,14,39,0.85);
+  --orb-a-bg: rgba(124,255,203,0.05);
+  --orb-b-bg: rgba(255,147,76,0.05);
+  --kanban-col-bg: rgba(17,22,64,0.5);
+  --card-border: rgba(255,255,255,0.08);
+  --card-hover-border: rgba(255,255,255,0.18);
+  --card-bg: #111640;
+  --chip-border: rgba(255,255,255,0.08);
+  --chip-bg: #111640;
+  --modal-bg: #111640;
+  --modal-border: rgba(255,255,255,0.1);
+  --input-bg: rgba(255,255,255,0.04);
+  --input-border: rgba(255,255,255,0.12);
+  --drag-over-bg: var(--accent-glow);
+  --summary-bg: #111640;
+  --summary-border: rgba(255,255,255,0.06);
+  --progress-bg: rgba(255,255,255,0.06);
+}
+
+:root[data-theme="light"] {
+  --bg: #f5f3ee;
+  --surface: #ffffff;
+  --surface-hover: #f0ede6;
+  --text: #1a1a2e;
+  --text-dim: rgba(26,26,46,0.55);
+  --text-faint: rgba(26,26,46,0.25);
+  --accent: #2ecc71;
+  --accent-glow: rgba(46,204,113,0.12);
+  --danger: #e74c3c;
+  --warning: #f39c12;
+  --border: rgba(0,0,0,0.08);
+  --border-hover: rgba(0,0,0,0.18);
+  --bg-btn: rgba(0,0,0,0.04);
+  --bg-btn-hover: rgba(0,0,0,0.08);
+  --header-bg: rgba(245,243,238,0.85);
+  --orb-a-bg: rgba(46,204,113,0.04);
+  --orb-b-bg: rgba(255,147,76,0.04);
+  --kanban-col-bg: rgba(0,0,0,0.03);
+  --card-border: rgba(0,0,0,0.08);
+  --card-hover-border: rgba(0,0,0,0.18);
+  --card-bg: #ffffff;
+  --chip-border: rgba(0,0,0,0.08);
+  --chip-bg: #ffffff;
+  --modal-bg: #ffffff;
+  --modal-border: rgba(0,0,0,0.1);
+  --input-bg: rgba(0,0,0,0.02);
+  --input-border: rgba(0,0,0,0.12);
+  --drag-over-bg: rgba(46,204,113,0.1);
+  --summary-bg: #ffffff;
+  --summary-border: rgba(0,0,0,0.08);
+  --progress-bg: rgba(0,0,0,0.06);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Sans SC', 'Inter', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.orb { position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; }
+.orb-a { width: 450px; height: 450px; top: -150px; right: -100px; background: var(--orb-a-bg); }
+.orb-b { width: 300px; height: 300px; bottom: -80px; left: -80px; background: var(--orb-b-bg); }
+
+/* ========== HEADER ========== */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--header-bg); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem clamp(1rem, 3vw, 2rem);
+}
+.header-inner {
+  max-width: 1400px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem;
+}
+.header h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: clamp(1.3rem, 2.5vw, 1.8rem); font-weight: 700;
+  background: linear-gradient(135deg, #7cffcb, #4fc3f7);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.btn {
+  padding: 0.45rem 1rem; border-radius: 20px;
+  border: 1px solid var(--input-border);
+  background: var(--bg-btn); color: var(--text);
+  font-size: 0.8rem; font-weight: 500; cursor: pointer;
+  transition: all 0.2s ease; font-family: inherit;
+  letter-spacing: 0.03em; white-space: nowrap;
+}
+.btn:hover { background: var(--bg-btn-hover); border-color: var(--border-hover); }
+.btn.accent { background: rgba(124,255,203,0.15); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.btn.accent:hover { filter: brightness(1.15); }
+
+/* ========== PRESETS & STATS BAR ========== */
+.top-bar {
+  max-width: 1400px; margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 3vw, 2rem) 0;
+  position: relative; z-index: 1;
+  display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-start;
+}
+.presets { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.preset-btn {
+  padding: 0.4rem 1rem; border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg-btn); color: var(--text);
+  font-size: 0.78rem; cursor: pointer; font-family: inherit;
+  transition: all 0.2s ease; white-space: nowrap;
+}
+.preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+.stats-bar {
+  display: flex; gap: 1rem; margin-left: auto; flex-wrap: wrap;
+}
+.stat-chip {
+  background: var(--chip-bg); border-radius: 20px;
+  padding: 0.4rem 1rem; border: 1px solid var(--chip-border);
+  font-size: 0.78rem; font-family: 'Inter', sans-serif;
+  white-space: nowrap;
+}
+.stat-chip span { color: var(--accent); font-weight: 600; }
+
+/* ========== KANBAN BOARD ========== */
+.kanban {
+  max-width: 1400px; margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 3vw, 2rem) 3rem;
+  position: relative; z-index: 1;
+  display: flex; gap: 1rem;
+  min-height: 60vh;
+  overflow-x: auto;
+}
+.column {
+  flex: 1; min-width: 220px; max-width: 300px;
+  background: var(--kanban-col-bg); border-radius: var(--radius);
+  border: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  transition: all 0.2s ease;
+}
+.column.drag-over { border-color: var(--accent); background: var(--drag-over-bg); }
+.column-header {
+  padding: 1rem 1rem 0.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0;
+}
+.column-title {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 600; font-size: 1rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.column-time {
+  font-size: 0.65rem; color: var(--text-faint);
+  font-family: 'Inter', sans-serif;
+}
+.column-count {
+  font-size: 0.7rem; color: var(--text-faint);
+  background: rgba(255,255,255,0.05); border-radius: 10px;
+  padding: 0.15rem 0.6rem;
+}
+.column-cards {
+  flex: 1; padding: 0.5rem 0.8rem;
+  display: flex; flex-direction: column; gap: 0.6rem;
+  min-height: 100px;
+  overflow-y: auto; max-height: 55vh;
+}
+.column-add {
+  padding: 0.7rem; border-top: 1px solid rgba(255,255,255,0.04);
+}
+.column-add .btn { width: 100%; text-align: center; font-size: 0.75rem; }
+
+/* ========== CARDS ========== */
+.card {
+  background: var(--card-bg); border-radius: var(--card-radius);
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--card-border);
+  cursor: grab; transition: all 0.2s ease;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 0.4rem;
+}
+.card:active { cursor: grabbing; }
+.card:hover { border-color: var(--card-hover-border); box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+.card.dragging { opacity: 0.4; transform: scale(0.95); }
+.card.done { opacity: 0.45; }
+.card.done .card-name { text-decoration: line-through; }
+.card-color-bar {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  border-radius: 4px 0 0 4px;
+}
+.card-header { display: flex; align-items: center; justify-content: space-between; }
+.card-emoji { font-size: 1.2rem; }
+.card-name { font-weight: 500; font-size: 0.9rem; line-height: 1.3; }
+.card-meta {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-size: 0.7rem; color: var(--text-dim);
+  font-family: 'Inter', sans-serif;
+}
+.card-meta .time-block {
+  background: rgba(255,255,255,0.06); border-radius: 4px;
+  padding: 0.15rem 0.5rem;
+}
+.card-actions {
+  display: flex; gap: 0.3rem; opacity: 0; transition: opacity 0.15s ease;
+}
+.card:hover .card-actions { opacity: 1; }
+.card-action {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: none; background: var(--bg-btn);
+  color: var(--text-dim); cursor: pointer; font-size: 0.7rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s ease;
+}
+.card-action:hover { background: var(--bg-btn-hover); color: var(--text); }
+.card-action.done-btn:hover { background: rgba(124,255,203,0.2); color: var(--accent); }
+.card-action.del-btn:hover { background: rgba(255,107,107,0.2); color: var(--danger); }
+
+/* ========== MODAL ========== */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+}
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+.modal {
+  background: var(--modal-bg); border-radius: 16px;
+  padding: 2rem; max-width: 420px; width: 90%;
+  border: 1px solid var(--modal-border);
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.modal h3 { font-family: 'Noto Serif SC', serif; font-size: 1.2rem; }
+.modal label { font-size: 0.8rem; color: var(--text-dim); display: block; margin-bottom: 0.3rem; }
+.modal input, .modal select, .modal textarea {
+  width: 100%; padding: 0.6rem 0.8rem; border-radius: 8px;
+  border: 1px solid var(--input-border);
+  background: var(--bg-btn); color: var(--text);
+  font-family: inherit; font-size: 0.9rem; resize: vertical;
+}
+.modal input:focus, .modal select:focus, .modal textarea:focus {
+  outline: none; border-color: var(--accent);
+}
+.modal-row { display: flex; gap: 1rem; }
+.modal-buttons { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.5rem; }
+
+/* ========== SUMMARY FOOTER ========== */
+.summary-bar {
+  max-width: 1400px; margin: 0 auto;
+  padding: 0 clamp(1rem, 3vw, 2rem) 2rem;
+  position: relative; z-index: 1;
+  display: flex; gap: 1.5rem; flex-wrap: wrap;
+}
+.summary-card {
+  flex: 1; min-width: 200px;
+  background: var(--summary-bg); border-radius: var(--radius);
+  padding: 1.2rem 1.5rem; border: 1px solid var(--summary-border);
+}
+.summary-label { font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.3rem; }
+.summary-value { font-family: 'Inter', sans-serif; font-size: 1.5rem; font-weight: 700; }
+.progress-bar {
+  height: 6px; background: var(--progress-bg); border-radius: 3px;
+  margin-top: 0.5rem; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--accent), #4fc3f7);
+  border-radius: 3px; transition: width 0.4s ease;
+}
+
+.toast {
+  position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: #0a0e27; padding: 0.7rem 1.5rem;
+  border-radius: 25px; font-size: 0.85rem; font-weight: 600;
+  z-index: 300; opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* Responsive */
+@media (max-width: 800px) {
+  .kanban { flex-direction: column; overflow-x: hidden; }
+  .column { max-width: none; min-width: auto; }
+  .column-cards { max-height: 300px; }
+  .top-bar { flex-direction: column; }
+  .stats-bar { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<span class="orb orb-a"></span>
+<span class="orb orb-b"></span>
+
+<header class="header">
+  <div class="header-inner">
+    <h1>📋 分栏看板</h1>
+    <div class="header-actions">
+      <button class="btn" onclick="toggleTheme()" id="themeBtn">☀️</button>
+      <button class="btn" onclick="resetAll()">🔄 清空</button>
+      <button class="btn" onclick="exportData()">📋 导出</button>
+      <button class="btn accent" onclick="checkAllDone()">✅ 全部完成</button>
+    </div>
+  </div>
+</header>
+
+<div class="top-bar">
+  <div class="presets">
+    <button class="preset-btn" onclick="loadTemplate('early')">🌅 早起型</button>
+    <button class="preset-btn" onclick="loadTemplate('standard')">💼 标准工作</button>
+    <button class="preset-btn" onclick="loadTemplate('night')">🦉 夜猫型</button>
+  </div>
+  <div class="stats-bar" id="statsBar">
+    <div class="stat-chip">📊 已规划 <span id="sPlanned">0</span>h</div>
+    <div class="stat-chip">🕐 剩余 <span id="sFree">24</span>h</div>
+    <div class="stat-chip">✅ 完成 <span id="sDone">0</span>/<span id="sTotal">0</span></div>
+  </div>
+</div>
+
+<div class="kanban" id="kanban"></div>
+
+<div class="summary-bar">
+  <div class="summary-card">
+    <div class="summary-label">⏱ 时间规划进度</div>
+    <div class="summary-value" id="timeProgress">0/24h</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-label">✅ 任务完成率</div>
+    <div class="summary-value" id="doneRate">0%</div>
+    <div class="progress-bar"><div class="progress-fill" id="doneFill" style="width:0%;background:linear-gradient(90deg,#7cffcb,#69f0ae)"></div></div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-label">🔥 高峰时段</div>
+    <div class="summary-value" id="peakTime" style="font-size:1rem;">--</div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">新建任务</h3>
+    <div>
+      <label>任务名称</label>
+      <input type="text" id="modalName" placeholder="例如：写周报、开会、健身...">
+    </div>
+    <div class="modal-row">
+      <div style="flex:1;">
+        <label>时长 (小时)</label>
+        <input type="number" id="modalDuration" value="1" min="0.5" max="8" step="0.5">
+      </div>
+      <div style="flex:1;">
+        <label>活动类型</label>
+        <select id="modalType">
+          <option value="work">💼 工作</option><option value="study">📖 学习</option>
+          <option value="exercise">🏃 运动</option><option value="eat">🍽 餐饮</option>
+          <option value="rest">😴 休息</option><option value="commute">🚗 通勤</option>
+          <option value="social">🎉 社交</option><option value="hobby">🎮 娱乐</option>
+          <option value="other">📌 其他</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-row">
+      <div style="flex:1;">
+        <label>优先级</label>
+        <select id="modalPriority">
+          <option value="1">⭐ 低</option>
+          <option value="2" selected>⭐⭐ 中</option>
+          <option value="3">⭐⭐⭐ 高</option>
+        </select>
+      </div>
+      <div style="flex:1;">
+        <label>精力需求</label>
+        <select id="modalEnergy">
+          <option value="1">🔋 低</option>
+          <option value="2" selected>🔋🔋 中</option>
+          <option value="3">🔋🔋🔋 高</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label>备注 (可选)</label>
+      <textarea id="modalNote" rows="2" placeholder="补充说明..."></textarea>
+    </div>
+    <div class="modal-buttons">
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn accent" onclick="saveCard()">💾 保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== DATA ==========
+const COLUMNS = [
+  { id: 'morning', title: '🌅 清晨', time: '5:00 — 8:00', range: [5, 8] },
+  { id: 'am', title: '☀️ 上午', time: '8:00 — 12:00', range: [8, 12] },
+  { id: 'pm', title: '🌤 下午', time: '12:00 — 17:00', range: [12, 17] },
+  { id: 'evening', title: '🌆 傍晚', time: '17:00 — 21:00', range: [17, 21] },
+  { id: 'night', title: '🌙 深夜', time: '21:00 — 5:00', range: [21, 29] },
+];
+
+const TYPE_COLORS = {
+  work: '#4fc3f7', study: '#ce93d8', exercise: '#ef5350',
+  eat: '#ffb74d', rest: '#81c784', commute: '#90a4ae',
+  social: '#f06292', hobby: '#ffd54f', other: '#b0bec5'
+};
+const TYPE_EMOJI = {
+  work:'💼', study:'📖', exercise:'🏃', eat:'🍽',
+  rest:'😴', commute:'🚗', social:'🎉', hobby:'🎮', other:'📌'
+};
+
+let cards = loadData();
+
+function loadData() {
+  try { const d = localStorage.getItem('time-kanban-data'); return d ? JSON.parse(d) : []; }
+  catch(e) { return []; }
+}
+function saveData() { localStorage.setItem('time-kanban-data', JSON.stringify(cards)); }
+
+// Assign card to column based on its startHour
+function getColumnForHour(h) {
+  let hour = h;
+  if (hour >= 21) hour = hour; // night column handles >=21 and <5
+  for (const col of COLUMNS) {
+    const [lo, hi] = col.range;
+    if (col.id === 'night') {
+      if (hour >= 21 || hour < 5) return col.id;
+    } else if (hour >= lo && hour < hi) return col.id;
+  }
+  return 'am'; // default
+}
+
+// ========== RENDER ==========
+function renderKanban() {
+  const board = document.getElementById('kanban');
+  board.innerHTML = COLUMNS.map(col => {
+    const colCards = cards.filter(c => c.column === col.id || (!c.column && getColumnForHour(c.startHour) === col.id));
+    // Assign column if not set
+    colCards.forEach(c => { if (!c.column) c.column = getColumnForHour(c.startHour); });
+    const totalH = colCards.reduce((s, c) => s + c.duration, 0);
+    const doneCount = colCards.filter(c => c.done).length;
+    return `
+      <div class="column" data-col="${col.id}"
+           ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${col.id}')">
+        <div class="column-header">
+          <div>
+            <div class="column-title">${col.title}</div>
+            <div class="column-time">${col.time}</div>
+          </div>
+          <div class="column-count">${totalH.toFixed(1)}h · ${doneCount}/${colCards.length}</div>
+        </div>
+        <div class="column-cards" data-col="${col.id}">
+          ${colCards.map(c => renderCard(c)).join('')}
+        </div>
+        <div class="column-add">
+          <button class="btn" onclick="addCard('${col.id}')">+ 添加任务</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderCard(c) {
+  const color = TYPE_COLORS[c.type] || '#b0bec5';
+  const emoji = TYPE_EMOJI[c.type] || '📌';
+  const sh = String(Math.floor(c.startHour)).padStart(2,'0');
+  const sm = c.startHour % 1 === 0 ? '00' : '30';
+  const eh = String(Math.floor(c.startHour + c.duration)).padStart(2,'0');
+  const em = (c.startHour + c.duration) % 1 === 0 ? '00' : '30';
+  const priorityStars = '⭐'.repeat(c.priority || 2);
+  return `
+    <div class="card ${c.done ? 'done' : ''}" draggable="true"
+         data-id="${c.id}" ondragstart="handleDragStart(event, '${c.id}')" ondragend="handleDragEnd(event)">
+      <div class="card-color-bar" style="background:${color};"></div>
+      <div class="card-header">
+        <span class="card-emoji">${emoji}</span>
+        <div class="card-actions">
+          <button class="card-action done-btn" onclick="toggleDone('${c.id}')" title="完成">✓</button>
+          <button class="card-action del-btn" onclick="deleteCard('${c.id}')" title="删除">✕</button>
+        </div>
+      </div>
+      <div class="card-name">${c.name}</div>
+      <div class="card-meta">
+        <span class="time-block">${sh}:${sm}—${eh}:${em}</span>
+        <span>${c.duration}h</span>
+        <span>${priorityStars}</span>
+      </div>
+    </div>`;
+}
+
+function renderAll() {
+  // Ensure all cards have IDs
+  cards.forEach(c => { if (!c.id) c.id = 'c' + Date.now() + Math.random().toString(36).slice(2,6); });
+  renderKanban();
+  renderSummary();
+}
+
+function renderSummary() {
+  const totalH = cards.filter(c => !c.done).reduce((s, c) => s + c.duration, 0);
+  const doneCount = cards.filter(c => c.done).length;
+  const totalCount = cards.length;
+
+  document.getElementById('sPlanned').textContent = totalH.toFixed(1);
+  document.getElementById('sFree').textContent = (24 - totalH).toFixed(1);
+  document.getElementById('sDone').textContent = doneCount;
+  document.getElementById('sTotal').textContent = totalCount;
+
+  document.getElementById('timeProgress').textContent = totalH.toFixed(1) + '/24h';
+  document.getElementById('progressFill').style.width = (totalH / 24 * 100) + '%';
+
+  const rate = totalCount > 0 ? Math.round(doneCount / totalCount * 100) : 0;
+  document.getElementById('doneRate').textContent = rate + '%';
+  document.getElementById('doneFill').style.width = rate + '%';
+
+  // Peak time
+  const hourLoads = new Array(24).fill(0);
+  cards.filter(c => !c.done).forEach(c => {
+    for (let h = c.startHour; h < c.startHour + c.duration; h += 0.5) {
+      const idx = Math.floor(h) % 24;
+      hourLoads[idx] += (c.priority || 2);
+    }
+  });
+  const peak = hourLoads.indexOf(Math.max(...hourLoads));
+  document.getElementById('peakTime').textContent = hourLoads[peak] > 0
+    ? `${peak}:00—${peak+1}:00 (负荷 ${hourLoads[peak]})` : '--';
+}
+
+// ========== DRAG & DROP ==========
+let dragCardId = null;
+
+function handleDragStart(e, cardId) {
+  dragCardId = cardId;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', cardId);
+  const el = document.querySelector(`.card[data-id="${cardId}"]`);
+  if (el) el.classList.add('dragging');
+}
+
+function handleDragEnd(e) {
+  document.querySelectorAll('.card.dragging').forEach(el => el.classList.remove('dragging'));
+  document.querySelectorAll('.column.drag-over').forEach(el => el.classList.remove('drag-over'));
+  dragCardId = null;
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  const col = e.currentTarget;
+  if (!col.classList.contains('drag-over')) col.classList.add('drag-over');
+}
+
+function handleDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+
+function handleDrop(e, colId) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const cardId = e.dataTransfer.getData('text/plain');
+  const card = cards.find(c => c.id === cardId);
+  if (!card) return;
+
+  // Calculate new startHour based on column range
+  const col = COLUMNS.find(c => c.id === colId);
+  if (!col) return;
+
+  let newHour = col.range[0];
+  if (col.id === 'night') newHour = 21;
+  // Try to place after existing cards in this column
+  const colCards = cards.filter(c => c.column === colId && c.id !== cardId && !c.done);
+  if (colCards.length > 0) {
+    const lastCard = colCards.reduce((max, c) => (c.startHour + c.duration) > (max.startHour + max.duration) ? c : max, colCards[0]);
+    newHour = lastCard.startHour + lastCard.duration;
+  }
+  newHour = Math.min(newHour, col.range[1] - 0.5);
+
+  card.column = colId;
+  card.startHour = newHour;
+  saveData();
+  renderAll();
+  showToast('📋 任务已移动到 ' + col.title);
+}
+
+// ========== CARD CRUD ==========
+let pendingColumn = 'am';
+
+function addCard(colId) {
+  pendingColumn = colId;
+  const col = COLUMNS.find(c => c.id === colId);
+  let defaultHour = col ? col.range[0] : 8;
+  if (colId === 'night') defaultHour = 21;
+  const h = String(Math.floor(defaultHour)).padStart(2,'0');
+  const m = '00';
+
+  document.getElementById('modalTitle').textContent = '新建任务';
+  document.getElementById('modalName').value = '';
+  document.getElementById('modalDuration').value = '1';
+  document.getElementById('modalType').value = 'work';
+  document.getElementById('modalPriority').value = '2';
+  document.getElementById('modalEnergy').value = '2';
+  document.getElementById('modalNote').value = '';
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('modalName').focus();
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function saveCard() {
+  const name = document.getElementById('modalName').value.trim() || '未命名任务';
+  const duration = parseFloat(document.getElementById('modalDuration').value) || 1;
+  const type = document.getElementById('modalType').value;
+  const priority = parseInt(document.getElementById('modalPriority').value);
+  const energy = parseInt(document.getElementById('modalEnergy').value);
+  const note = document.getElementById('modalNote').value.trim();
+
+  // Find startHour in the column
+  const col = COLUMNS.find(c => c.id === pendingColumn);
+  let startHour = col ? col.range[0] : 8;
+  if (pendingColumn === 'night') startHour = 21;
+  const colCards = cards.filter(c => c.column === pendingColumn && !c.done);
+  if (colCards.length > 0) {
+    const lastCard = colCards.reduce((max, c) => (c.startHour + c.duration) > (max.startHour + max.duration) ? c : max, colCards[0]);
+    startHour = lastCard.startHour + lastCard.duration;
+  }
+  const maxHour = col ? col.range[1] : 24;
+  startHour = Math.min(startHour, maxHour - 0.5);
+
+  const card = {
+    id: 'c' + Date.now() + Math.random().toString(36).slice(2,6),
+    name, startHour, duration, type, priority, energy, note,
+    column: pendingColumn, done: false
+  };
+  cards.push(card);
+  saveData();
+  renderAll();
+  closeModal();
+  showToast('✅ 任务已添加');
+}
+
+function toggleDone(cardId) {
+  const card = cards.find(c => c.id === cardId);
+  if (card) {
+    card.done = !card.done;
+    saveData();
+    renderAll();
+    showToast(card.done ? '✅ 已完成' : '🔄 已恢复');
+  }
+}
+
+function deleteCard(cardId) {
+  cards = cards.filter(c => c.id !== cardId);
+  saveData();
+  renderAll();
+  showToast('🗑 已删除');
+}
+
+function checkAllDone() {
+  if (cards.length === 0) { showToast('📭 没有任务'); return; }
+  const allDone = cards.every(c => c.done);
+  cards.forEach(c => { c.done = !allDone; });
+  saveData();
+  renderAll();
+  showToast(allDone ? '🔄 已全部恢复' : '✅ 全部完成');
+}
+
+// ========== TEMPLATES ==========
+const TEMPLATES = {
+  early: [
+    { name:'睡眠', startHour:22, duration:8, priority:3, energy:1, type:'rest', column:'night', done:false },
+    { name:'晨间冥想', startHour:6, duration:0.5, priority:2, energy:1, type:'rest', column:'morning', done:false },
+    { name:'早餐', startHour:6.5, duration:0.5, priority:1, energy:1, type:'eat', column:'morning', done:false },
+    { name:'深度工作', startHour:7, duration:3, priority:3, energy:3, type:'work', column:'am', done:false },
+    { name:'运动', startHour:10, duration:1, priority:2, energy:3, type:'exercise', column:'am', done:false },
+    { name:'阅读/学习', startHour:11, duration:2, priority:2, energy:2, type:'study', column:'pm', done:false },
+    { name:'午餐', startHour:13, duration:0.5, priority:1, energy:1, type:'eat', column:'pm', done:false },
+    { name:'下午工作', startHour:13.5, duration:3, priority:2, energy:2, type:'work', column:'pm', done:false },
+    { name:'自由时间', startHour:16.5, duration:2, priority:1, energy:1, type:'hobby', column:'evening', done:false },
+    { name:'晚餐', startHour:18.5, duration:0.5, priority:1, energy:1, type:'eat', column:'evening', done:false },
+    { name:'晚间阅读', startHour:19, duration:1.5, priority:2, energy:1, type:'study', column:'evening', done:false },
+    { name:'准备入睡', startHour:20.5, duration:1.5, priority:3, energy:1, type:'rest', column:'night', done:false },
+  ],
+  standard: [
+    { name:'睡眠', startHour:23, duration:7.5, priority:3, energy:1, type:'rest', column:'night', done:false },
+    { name:'起床+早餐', startHour:6.5, duration:1, priority:2, energy:2, type:'eat', column:'morning', done:false },
+    { name:'通勤', startHour:7.5, duration:0.5, priority:1, energy:2, type:'commute', column:'morning', done:false },
+    { name:'上午工作', startHour:8, duration:3.5, priority:3, energy:3, type:'work', column:'am', done:false },
+    { name:'午餐', startHour:12, duration:1, priority:1, energy:1, type:'eat', column:'pm', done:false },
+    { name:'下午工作', startHour:13, duration:4, priority:2, energy:2, type:'work', column:'pm', done:false },
+    { name:'运动', startHour:17, duration:1, priority:2, energy:3, type:'exercise', column:'evening', done:false },
+    { name:'晚餐', startHour:18, duration:1, priority:1, energy:1, type:'eat', column:'evening', done:false },
+    { name:'社交/娱乐', startHour:19, duration:2, priority:1, energy:1, type:'social', column:'evening', done:false },
+    { name:'学习/阅读', startHour:21, duration:1.5, priority:2, energy:1, type:'study', column:'night', done:false },
+  ],
+  night: [
+    { name:'睡眠', startHour:1, duration:8, priority:3, energy:1, type:'rest', column:'night', done:false },
+    { name:'起床+早午餐', startHour:9, duration:1, priority:1, energy:1, type:'eat', column:'am', done:false },
+    { name:'轻松启动', startHour:10, duration:1.5, priority:1, energy:1, type:'other', column:'am', done:false },
+    { name:'深度工作', startHour:11.5, duration:3, priority:3, energy:3, type:'work', column:'pm', done:false },
+    { name:'午餐', startHour:14.5, duration:0.5, priority:1, energy:1, type:'eat', column:'pm', done:false },
+    { name:'协作/会议', startHour:15, duration:2, priority:2, energy:2, type:'work', column:'pm', done:false },
+    { name:'运动', startHour:17, duration:1, priority:2, energy:3, type:'exercise', column:'evening', done:false },
+    { name:'晚餐', startHour:18, duration:1, priority:1, energy:1, type:'eat', column:'evening', done:false },
+    { name:'深夜创作', startHour:19, duration:4, priority:3, energy:3, type:'study', column:'night', done:false },
+    { name:'娱乐放松', startHour:23, duration:1.5, priority:1, energy:1, type:'hobby', column:'night', done:false },
+  ]
+};
+
+function loadTemplate(name) {
+  cards = TEMPLATES[name].map(t => ({
+    ...t,
+    id: 'c' + Date.now() + Math.random().toString(36).slice(2,6)
+  }));
+  saveData();
+  renderAll();
+  const names = { early:'早起型', standard:'标准工作', night:'夜猫型' };
+  showToast('✅ 已加载模板：' + names[name]);
+}
+
+// ========== ACTIONS ==========
+function resetAll() {
+  if (confirm('确定清空所有任务？')) {
+    cards = [];
+    saveData();
+    renderAll();
+    showToast('🔄 已清空');
+  }
+}
+
+function exportData() {
+  const text = cards.map(c => {
+    const sh = String(Math.floor(c.startHour)).padStart(2,'0');
+    const sm = c.startHour % 1 === 0 ? '00' : '30';
+    return `${c.done?'✅':'⬜'} ${sh}:${sm} ${c.name} (${c.duration}h) [${c.type}]`;
+  }).join('\n');
+  navigator.clipboard.writeText(text).then(() => showToast('📋 已复制到剪贴板'));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// Theme toggle
+(function() {
+  const saved = localStorage.getItem('time-planner-theme');
+  if (saved === 'light') document.documentElement.setAttribute('data-theme', 'light');
+  updateThemeBtn();
+})();
+function toggleTheme() {
+  const el = document.documentElement;
+  const isLight = el.getAttribute('data-theme') === 'light';
+  el.setAttribute('data-theme', isLight ? '' : 'light');
+  localStorage.setItem('time-planner-theme', isLight ? 'dark' : 'light');
+  updateThemeBtn();
+}
+function updateThemeBtn() {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = isLight ? '🌙' : '☀️';
+}
+
+// ========== INIT ==========
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+renderAll();
+</script>
+</body>
+</html>
