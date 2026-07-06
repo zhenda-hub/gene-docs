@@ -190,10 +190,36 @@ body {
   padding: 0.15rem 0.6rem;
 }
 .column-cards {
-  flex: 1; padding: 0.5rem 0.8rem;
-  display: flex; flex-direction: column; gap: 0.6rem;
+  flex: 1;
+  display: flex; flex-direction: column;
   min-height: 100px;
   overflow-y: auto; max-height: 55vh;
+}
+/* ========== TIME SLOTS ========== */
+.column-slots {
+  flex: 1; position: relative;
+  overflow-y: auto; max-height: 55vh;
+}
+.slot-hour {
+  position: relative;
+  height: 68px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+}
+.slot-label {
+  width: 30px; flex-shrink: 0;
+  font-size: 0.58rem; color: var(--text-faint);
+  font-family: 'Inter', sans-serif;
+  text-align: right; padding: 2px 5px 0 0;
+  line-height: 1;
+}
+.slot-area {
+  flex: 1; position: relative;
+}
+.slot-area.drag-over-slot {
+  background: var(--accent-glow);
+  outline: 1px dashed var(--accent);
+  outline-offset: -1px;
 }
 .column-add {
   padding: 0.7rem; border-top: 1px solid rgba(255,255,255,0.04);
@@ -203,15 +229,18 @@ body {
 /* ========== CARDS ========== */
 .card {
   background: var(--card-bg); border-radius: var(--card-radius);
-  padding: 0.9rem 1rem;
+  padding: 0.5rem 0.7rem;
   border: 1px solid var(--card-border);
-  cursor: grab; transition: all 0.2s ease;
-  position: relative; overflow: hidden;
-  display: flex; flex-direction: column; gap: 0.4rem;
+  cursor: grab; transition: box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  position: absolute; left: 2px; right: 2px; z-index: 2;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  justify-content: center;
 }
 .card:active { cursor: grabbing; }
 .card:hover { border-color: var(--card-hover-border); box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
-.card.dragging { opacity: 0.4; transform: scale(0.95); }
+.card.dragging { opacity: 0.35; z-index: 1000 !important; pointer-events: none; }
+.cards-layer { pointer-events: auto; }
 .card.done { opacity: 0.45; }
 .card.done .card-name { text-decoration: line-through; }
 .card-color-bar {
@@ -220,11 +249,11 @@ body {
 }
 .card-header { display: flex; align-items: center; justify-content: space-between; }
 .card-emoji { font-size: 1.2rem; }
-.card-name { font-weight: 500; font-size: 0.9rem; line-height: 1.3; }
+.card-name { font-weight: 500; font-size: 0.85rem; line-height: 1.2; }
 .card-meta {
-  display: flex; align-items: center; gap: 0.6rem;
-  font-size: 0.7rem; color: var(--text-dim);
-  font-family: 'Inter', sans-serif;
+  display: flex; align-items: center; gap: 0.4rem;
+  font-size: 0.65rem; color: var(--text-dim);
+  font-family: 'Inter', sans-serif; margin-top: 2px;
 }
 .card-meta .time-block {
   background: rgba(255,255,255,0.06); border-radius: 4px;
@@ -308,7 +337,7 @@ body {
 @media (max-width: 800px) {
   .kanban { flex-direction: column; overflow-x: hidden; }
   .column { max-width: none; min-width: auto; }
-  .column-cards { max-height: 300px; }
+  .column-slots { max-height: 400px; }
   .top-bar { flex-direction: column; }
   .stats-bar { margin-left: 0; }
 }
@@ -460,17 +489,37 @@ function getColumnForHour(h) {
 }
 
 // ========== RENDER ==========
+const SLOT_HEIGHT = 68; // px per hour
+
 function renderKanban() {
   const board = document.getElementById('kanban');
   board.innerHTML = COLUMNS.map(col => {
     const colCards = cards.filter(c => c.column === col.id || (!c.column && getColumnForHour(c.startHour) === col.id));
-    // Assign column if not set
     colCards.forEach(c => { if (!c.column) c.column = getColumnForHour(c.startHour); });
     const totalH = colCards.reduce((s, c) => s + c.duration, 0);
     const doneCount = colCards.filter(c => c.done).length;
+    const [lo, hi] = col.range;
+    const hourCount = hi - lo;
+
+    // Render time slots
+    let slotsHTML = '';
+    for (let h = lo; h < hi; h++) {
+      const displayH = h >= 24 ? h - 24 : h;
+      slotsHTML += `<div class="slot-hour">
+        <div class="slot-label">${String(displayH).padStart(2,'0')}:00</div>
+        <div class="slot-area" data-hour="${h}" data-col="${col.id}"></div>
+      </div>`;
+    }
+
+    // Render cards positioned within the column slots wrapper
+    let cardsHTML = colCards.map(c => {
+      const top = (c.startHour - lo) * SLOT_HEIGHT;
+      const height = c.duration * SLOT_HEIGHT - 1;
+      return renderCard(c, top, height);
+    }).join('');
+
     return `
-      <div class="column" data-col="${col.id}"
-           ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${col.id}')">
+      <div class="column" data-col="${col.id}">
         <div class="column-header">
           <div>
             <div class="column-title">${col.title}</div>
@@ -478,8 +527,11 @@ function renderKanban() {
           </div>
           <div class="column-count">${totalH.toFixed(1)}h · ${doneCount}/${colCards.length}</div>
         </div>
-        <div class="column-cards" data-col="${col.id}">
-          ${colCards.map(c => renderCard(c)).join('')}
+        <div class="column-slots" style="position:relative;min-height:${hourCount * SLOT_HEIGHT}px;" data-col="${col.id}"
+             ondragover="handleColumnDragOver(event)" ondragleave="handleColumnDragLeave(event)"
+             ondrop="handleColumnDrop(event, '${col.id}')">
+          ${slotsHTML}
+          <div class="cards-layer" style="position:absolute;inset:0;z-index:5;">${cardsHTML}</div>
         </div>
         <div class="column-add">
           <button class="btn" onclick="addCard('${col.id}')">+ 添加任务</button>
@@ -488,28 +540,25 @@ function renderKanban() {
   }).join('');
 }
 
-function renderCard(c) {
+function renderCard(c, top, height) {
   const color = TYPE_COLORS[c.type] || '#b0bec5';
   const emoji = TYPE_EMOJI[c.type] || '📌';
-  const sh = String(Math.floor(c.startHour)).padStart(2,'0');
-  const sm = c.startHour % 1 === 0 ? '00' : '30';
-  const eh = String(Math.floor(c.startHour + c.duration)).padStart(2,'0');
-  const em = (c.startHour + c.duration) % 1 === 0 ? '00' : '30';
   const priorityStars = '⭐'.repeat(c.priority || 2);
   return `
     <div class="card ${c.done ? 'done' : ''}" draggable="true"
-         data-id="${c.id}" ondragstart="handleDragStart(event, '${c.id}')" ondragend="handleDragEnd(event)">
+         style="top:${top}px;height:${height}px;"
+         data-id="${c.id}" data-col="${c.column}"
+         ondragstart="handleDragStart(event, '${c.id}')" ondragend="handleDragEnd(event)">
       <div class="card-color-bar" style="background:${color};"></div>
       <div class="card-header">
         <span class="card-emoji">${emoji}</span>
         <div class="card-actions">
-          <button class="card-action done-btn" onclick="toggleDone('${c.id}')" title="完成">✓</button>
-          <button class="card-action del-btn" onclick="deleteCard('${c.id}')" title="删除">✕</button>
+          <button class="card-action done-btn" onclick="event.stopPropagation();toggleDone('${c.id}')" title="完成">✓</button>
+          <button class="card-action del-btn" onclick="event.stopPropagation();deleteCard('${c.id}')" title="删除">✕</button>
         </div>
       </div>
       <div class="card-name">${c.name}</div>
       <div class="card-meta">
-        <span class="time-block">${sh}:${sm}—${eh}:${em}</span>
         <span>${c.duration}h</span>
         <span>${priorityStars}</span>
       </div>
@@ -560,53 +609,125 @@ function handleDragStart(e, cardId) {
   dragCardId = cardId;
   e.dataTransfer.effectAllowed = 'move';
   e.dataTransfer.setData('text/plain', cardId);
-  const el = document.querySelector(`.card[data-id="${cardId}"]`);
-  if (el) el.classList.add('dragging');
+  // Set drag image offset
+  const el = e.currentTarget;
+  if (el) {
+    const rect = el.getBoundingClientRect();
+    e.dataTransfer.setDragImage(el, rect.width/2, rect.height/2);
+  }
+  setTimeout(() => {
+    if (el) el.classList.add('dragging');
+  }, 0);
 }
 
 function handleDragEnd(e) {
   document.querySelectorAll('.card.dragging').forEach(el => el.classList.remove('dragging'));
-  document.querySelectorAll('.column.drag-over').forEach(el => el.classList.remove('drag-over'));
+  document.querySelectorAll('.drag-over-slot').forEach(el => el.classList.remove('drag-over-slot'));
   dragCardId = null;
 }
 
-function handleDragOver(e) {
+// Column-level handlers: use clientY to calculate target hour
+function getColumnAndHourFromClientY(clientX, clientY) {
+  // Hide dragging cards temporarily so they don't block elementFromPoint
+  const dragging = document.querySelectorAll('.card.dragging');
+  dragging.forEach(el => el.style.display = 'none');
+
+  const el = document.elementFromPoint(clientX, clientY);
+
+  // Restore dragging cards
+  dragging.forEach(el => el.style.display = '');
+
+  if (!el) return null;
+
+  const columnSlots = el.closest('.column-slots');
+  if (!columnSlots) return null;
+
+  const colId = columnSlots.dataset.col;
+  if (!colId) return null;
+
+  const col = COLUMNS.find(c => c.id === colId);
+  if (!col) return null;
+
+  const slotsRect = columnSlots.getBoundingClientRect();
+  const relativeY = clientY - slotsRect.top;
+
+  // Calculate hour: relativeY / SLOT_HEIGHT + col.range[0]
+  let hour = relativeY / SLOT_HEIGHT + col.range[0];
+  // Clamp to column range
+  hour = Math.max(col.range[0], Math.min(col.range[1] - 0.01, hour));
+
+  return { colId, hour: Math.floor(hour) }; // snap to whole hour
+}
+
+function handleColumnDragOver(e) {
   e.preventDefault();
   e.dataTransfer.dropEffect = 'move';
-  const col = e.currentTarget;
-  if (!col.classList.contains('drag-over')) col.classList.add('drag-over');
+  // Highlight the slot under cursor
+  document.querySelectorAll('.drag-over-slot').forEach(el => el.classList.remove('drag-over-slot'));
+  const result = getColumnAndHourFromClientY(e.clientX, e.clientY);
+  if (result) {
+    const slotArea = document.querySelector(`.slot-area[data-col="${result.colId}"][data-hour="${result.hour}"]`);
+    if (slotArea) slotArea.classList.add('drag-over-slot');
+  }
 }
 
-function handleDragLeave(e) {
-  e.currentTarget.classList.remove('drag-over');
+function handleColumnDragLeave(e) {
+  // Only remove when leaving the column-slots entirely
+  if (!e.currentTarget.contains(e.relatedTarget)) {
+    document.querySelectorAll('.drag-over-slot').forEach(el => el.classList.remove('drag-over-slot'));
+  }
 }
 
-function handleDrop(e, colId) {
+function handleColumnDrop(e, colId) {
   e.preventDefault();
-  e.currentTarget.classList.remove('drag-over');
+  document.querySelectorAll('.drag-over-slot').forEach(el => el.classList.remove('drag-over-slot'));
+  document.querySelectorAll('.card.dragging').forEach(el => el.classList.remove('dragging'));
+
   const cardId = e.dataTransfer.getData('text/plain');
   const card = cards.find(c => c.id === cardId);
   if (!card) return;
 
-  // Calculate new startHour based on column range
   const col = COLUMNS.find(c => c.id === colId);
   if (!col) return;
 
-  let newHour = col.range[0];
-  if (col.id === 'night') newHour = 21;
-  // Try to place after existing cards in this column
-  const colCards = cards.filter(c => c.column === colId && c.id !== cardId && !c.done);
-  if (colCards.length > 0) {
-    const lastCard = colCards.reduce((max, c) => (c.startHour + c.duration) > (max.startHour + max.duration) ? c : max, colCards[0]);
-    newHour = lastCard.startHour + lastCard.duration;
+  // Calculate target hour from mouse Y position
+  const result = getColumnAndHourFromClientY(e.clientX, e.clientY);
+  let targetHour;
+  if (result && result.colId === colId) {
+    targetHour = result.hour;
+  } else {
+    // Fallback: place at end of column
+    const colCards = cards.filter(c => c.column === colId && c.id !== cardId && !c.done);
+    if (colCards.length > 0) {
+      const lastCard = colCards.reduce((max, c) => (c.startHour + c.duration) > (max.startHour + max.duration) ? c : max, colCards[0]);
+      targetHour = lastCard.startHour + lastCard.duration;
+    } else {
+      targetHour = col.range[0];
+    }
   }
-  newHour = Math.min(newHour, col.range[1] - 0.5);
 
+  // Clamp to column range
+  const [lo, hi] = col.range;
+  targetHour = Math.max(lo, Math.min(hi - card.duration, targetHour));
+
+  // Resolve conflicts: rebuild column order
   card.column = colId;
-  card.startHour = newHour;
+  card.startHour = targetHour;
+
+  const sameCol = cards.filter(c => c.column === colId && c.id !== cardId && !c.done)
+    .sort((a, b) => a.startHour - b.startHour);
+
+  const allInCol = [...sameCol, card].sort((a, b) => a.startHour - b.startHour);
+  let currentHour = col.range[0];
+  for (const c of allInCol) {
+    if (c.startHour < currentHour) c.startHour = currentHour;
+    currentHour = c.startHour + c.duration;
+    if (currentHour > col.range[1]) currentHour = col.range[1];
+  }
+
   saveData();
   renderAll();
-  showToast('📋 任务已移动到 ' + col.title);
+  showToast('📋 已更新 — ' + col.title);
 }
 
 // ========== CARD CRUD ==========
